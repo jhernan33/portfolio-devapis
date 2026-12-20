@@ -289,8 +289,8 @@ Ningún Dockerfile declaraba `USER`: Nginx y el backend corrían como root
 dentro del contenedor, y el backend acepta escrituras públicas en
 `/api/track`. Si algo escapa del proceso, no debería tener privilegios.
 
-- El frontend usa `nginxinc/nginx-unprivileged`, que corre como uid 101. Eso
-  obliga a escuchar en **8080**: un proceso sin root no puede abrir el 80.
+- El frontend usa [`nginx/nginx-unprivileged`](https://github.com/nginx/docker-nginx-unprivileged),
+  que corre como UID 101 y escucha en **8080** sin privilegios adicionales.
   Cambian `nginx.conf`, la etiqueta `loadbalancer.server.port` y los health
   checks; el visitante no ve ninguna diferencia porque Traefik sigue
   publicando el 443.

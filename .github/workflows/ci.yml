@@ -576,7 +576,7 @@ jobs:
         run: |
           fallos=0
           grep -qE '^USER app' backend/Dockerfile || { echo "::error::backend/Dockerfile no declara USER app"; fallos=1; }
-          grep -qE '^FROM nginxinc/nginx-unprivileged' Dockerfile || { echo "::error::El Dockerfile del frontend no usa nginx-unprivileged"; fallos=1; }
+          grep -qE '^FROM nginx/nginx-unprivileged:' Dockerfile || { echo "::error::El Dockerfile del frontend no usa nginx/nginx-unprivileged"; fallos=1; }
           grep -qE '^\s*listen 8080 ' nginx.conf || { echo "::error::nginx.conf debe escuchar en 8080: sin root no puede abrir el 80"; fallos=1; }
           grep -q 'loadbalancer.server.port=8080' docker-compose.yaml || { echo "::error::El compose sigue enviando el tráfico del CV al puerto 80"; fallos=1; }
           # Se lee el compose ya resuelto, no el YAML a mano, para que cuente lo

@@ -236,7 +236,7 @@ never from memory — `docker ps --format '{{.Names}}' | grep -i postgres` and
 resolver `resolver` for automatic TLS. Routing labels live in `docker-compose.yaml`;
 the `/cv` prefix is stripped by the `cv-stripprefix` middleware before reaching Nginx.
 
-**Containers run without root.** The frontend image is `nginxinc/nginx-unprivileged`
+**Containers run without root.** The frontend image is `nginx/nginx-unprivileged`
 (uid 101) and therefore listens on **8080**, not 80: a non-root process cannot bind a
 privileged port, and putting `listen 80` back kills the container at startup. The
 backend image creates a system user `app` and switches to it before `CMD`. Both
@@ -252,7 +252,7 @@ in production, for months, with no visible symptom. If you add a `location` with
 `add_header`, add the `include` too. The CI `compose` job boots the image and checks
 every route for the four headers and for exactly one `Cache-Control`.
 
-**Nginx (`nginx.conf`):** only a `server {}` block (global directives were removed — they conflict with `nginx:1.27-alpine` defaults and caused `duplicate directive` startup crashes; keep it that way). SPA fallback (404→index.html), `index.html` no-cache, assets cached 1y immutable, security headers (CSP restricts scripts to `'self'`, so keep JS in external `main.js`), gzip, `.git`/dotfiles blocked.
+**Nginx (`nginx.conf`)** contains only a `server {}` block. The base image supplies global directives. Missing pages return HTTP 404 with `404.html`. HTML uses no-cache and static assets are immutable for one year. Keep JavaScript in external files to comply with the CSP. Gzip is enabled and access to dotfiles is blocked.
 
 ## Configuration & Secrets
 
