@@ -13,6 +13,7 @@ from conftest import CLAVE, SAL, USUARIO
 
 from app.paginas import IDIOMAS, normalizar_pagina
 from app.privacy import visitor_fingerprint
+from app.routes.public import CUERPO_MAXIMO
 from app.useragent import es_bot
 
 BUENAS = (USUARIO, CLAVE)
@@ -236,6 +237,21 @@ async def test_un_cuerpo_enorme_se_descarta_sin_leerlo_entero(cliente, conexion)
     )
     assert respuesta.json()["status"] == "tracked"
     assert conexion.visita_insertada()["page"] is None
+
+
+@pytest.mark.parametrize("exceso", [0, 1])
+async def test_tracking_limita_la_lectura_por_fragmentos(cliente, conexion, exceso):
+    async def cuerpo():
+        inicio = b'{"page":'
+        yield inicio
+        yield b'"/cv"}'.ljust(CUERPO_MAXIMO - len(inicio))
+        if exceso:
+            yield b" "
+            pytest.fail("El backend siguió leyendo después del límite")
+
+    respuesta = await cliente.post("/api/track", content=cuerpo())
+    assert respuesta.json()["status"] == "tracked"
+    assert conexion.visita_insertada()["page"] == (None if exceso else "/cv")
 
 
 async def test_el_desglose_por_pagina_esta_en_la_respuesta(cliente):

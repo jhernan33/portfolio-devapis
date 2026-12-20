@@ -263,6 +263,9 @@ de estas decisiones, la auditoría de seguridad que las motivó y cómo se verif
 
 ### Tests del backend
 
+Docker y la CI usan Python 3.15. Para probar en local con la misma versión,
+comprueba que `python3 --version` indique 3.15 antes de crear el entorno.
+
 ```bash
 cd backend
 make test     # crea .venv, instala las dependencias y ejecuta pytest

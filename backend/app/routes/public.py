@@ -31,6 +31,16 @@ CUERPO_MAXIMO = 512
 router = APIRouter()
 
 
+async def leer_cuerpo_limitado(request: Request) -> bytes:
+    """Ignora el cuerpo al superar el límite, incluso sin Content-Length."""
+    cuerpo = bytearray()
+    async for fragmento in request.stream():
+        if len(cuerpo) + len(fragmento) > CUERPO_MAXIMO:
+            return b""
+        cuerpo.extend(fragmento)
+    return bytes(cuerpo)
+
+
 def pagina_del_cuerpo(bruto: bytes) -> str | None:
     """
     Extrae qué versión del CV se ha visitado, si el frontend lo dice.
@@ -99,7 +109,8 @@ async def track_visit(
 ):
     """Registra una visita al CV. Público (lo llama el frontend)."""
     try:
-        await visits.record(visit_from_request(request, settings, await request.body()))
+        cuerpo = await leer_cuerpo_limitado(request)
+        await visits.record(visit_from_request(request, settings, cuerpo))
         return TrackResponse(
             status="tracked",
             timestamp=datetime.now(UTC).isoformat(),

@@ -4,6 +4,7 @@
 # discutiendo en cada revisión en lugar de estar escrito una vez aquí.
 
 line-length = 100
+# Mantener la sintaxis compatible con Python 3.12 para desarrollo local.
 target-version = "py312"
 extend-exclude = [".venv"]
 

@@ -1,7 +1,7 @@
 # Backend Analytics - Dockerfile
 # FastAPI + uvicorn para tracking de visitas
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 LABEL org.opencontainers.image.authors="Jose Hernan Varela"
 LABEL org.opencontainers.image.source="https://github.com/jhernan33/portfolio-devapis"
@@ -20,9 +20,12 @@ RUN useradd --system --no-create-home --shell /usr/sbin/nologin app
 
 WORKDIR /app
 
-# Instalar dependencias
+# Usar binarios en slim y retirar pip y sus dependencias internas al terminar.
+# En ejecución, el servicio no instala paquetes.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --only-binary=:all: -r requirements.txt \
+    && python -m pip check \
+    && python -m pip uninstall -y pip
 
 # Copiar código
 #

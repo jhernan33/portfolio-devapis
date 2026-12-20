@@ -23,6 +23,7 @@ import sys
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+from starlette.datastructures import State
 
 # El backend no es un paquete instalable: se importa desde su directorio.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
@@ -206,6 +207,11 @@ def configurar(monkeypatch, conexion):
     revierte `app.state` al terminar.
     """
 
+    # Sustituir el estado una sola vez permite reconfigurar el mismo test sin
+    # que monkeypatch intente borrar dos veces los atributos dinámicos de State.
+    monkeypatch.setattr(main.app, "state", State())
+    main.app.state.pool = PoolFalso(conexion)
+
     def _aplicar(**extra):
         valores = {
             "db_user": "test",
@@ -220,8 +226,7 @@ def configurar(monkeypatch, conexion):
         }
         valores.update(extra)
         ajustes = Settings(**valores)
-        monkeypatch.setattr(main.app.state, "settings", ajustes, raising=False)
-        monkeypatch.setattr(main.app.state, "pool", PoolFalso(conexion), raising=False)
+        main.app.state.settings = ajustes
         return ajustes
 
     _aplicar()
