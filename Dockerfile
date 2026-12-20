@@ -6,7 +6,12 @@
 # (uid 101) y no como root, así que escucha en 8080, que no requiere
 # CAP_NET_BIND_SERVICE. Traefik habla con el contenedor por el puerto que
 # declara la etiqueta loadbalancer.server.port; el visitante no lo ve.
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+FROM nginx/nginx-unprivileged:1.30.9-alpine
+
+# Aplicar los parches de Alpine antes de volver al usuario sin privilegios.
+USER root
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client zlib
+USER 101
 
 # Metadatos
 LABEL org.opencontainers.image.authors="Jose Hernan Varela"
@@ -33,5 +38,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=10s \
     CMD wget --quiet --tries=1 --spider http://localhost:8080/ || exit 1
 
-# No es necesario especificar CMD (heredado de nginx:1.27-alpine)
-# CMD ["nginx", "-g", "daemon off;"]
+# La imagen base proporciona el CMD de Nginx.
