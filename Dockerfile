@@ -6,7 +6,7 @@
 # (uid 101) y no como root, así que escucha en 8080, que no requiere
 # CAP_NET_BIND_SERVICE. Traefik habla con el contenedor por el puerto que
 # declara la etiqueta loadbalancer.server.port; el visitante no lo ve.
-FROM nginx/nginx-unprivileged:1.30.9-alpine
+FROM nginx/nginx-unprivileged:1.31.10-alpine
 
 # Aplicar los parches de Alpine antes de volver al usuario sin privilegios.
 USER root
